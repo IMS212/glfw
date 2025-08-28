@@ -115,6 +115,14 @@ void _glfwInputWindowMaximize(_GLFWwindow* window, GLFWbool maximized)
         window->callbacks.maximize((GLFWwindow*) window, maximized);
 }
 
+GLFWAPI const GLFWhdrconfig* glfwGetHDRConfig(GLFWmonitor* handle)
+{
+    _GLFWmonitor* monitor = (_GLFWmonitor*) handle;
+    assert(monitor != NULL);
+
+    return _glfw.platform.getHDRConfig(monitor);
+}
+
 // Notifies shared code that a window framebuffer has been resized
 // The size is specified in pixels
 //

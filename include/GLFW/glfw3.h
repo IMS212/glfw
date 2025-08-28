@@ -2046,6 +2046,25 @@ typedef struct GLFWvidmode
     int refreshRate;
 } GLFWvidmode;
 
+ typedef struct GLFWhdrconfig {
+  float transfer_function;
+  float output_display_primary_red_x;
+  float output_display_primary_red_y;
+  float output_display_primary_green_x;
+  float output_display_primary_green_y;
+  float output_display_primary_blue_x;
+  float output_display_primary_blue_y;
+  float output_white_point_x;
+  float output_white_point_y;
+  float max_luminance;
+  float min_luminance;
+  float max_full_frame_luminance;
+  float sdr_white_level;
+ } GLFWhdrconfig;
+
+ GLFWAPI const GLFWhdrconfig* glfwGetHDRConfig(GLFWmonitor* window);
+
+
 /*! @brief Gamma ramp.
  *
  *  This describes the gamma ramp for a monitor.

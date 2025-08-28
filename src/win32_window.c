@@ -35,7 +35,9 @@
 #include <assert.h>
 #include <windowsx.h>
 #include <shellapi.h>
+#include <stdio.h>
 
+#include <dxgi1_6.h>
 // Returns the window style for the specified window
 //
 static DWORD getWindowStyle(const _GLFWwindow* window)
@@ -524,6 +526,96 @@ static void maximizeWindowManually(_GLFWwindow* window)
                  rect.right - rect.left,
                  rect.bottom - rect.top,
                  SWP_NOACTIVATE | SWP_NOZORDER | SWP_FRAMECHANGED);
+}
+
+
+
+float getDisplayWhitePoint() {
+    uint32_t num_paths, num_modes;
+    DISPLAYCONFIG_PATH_INFO* paths = NULL;
+    DISPLAYCONFIG_MODE_INFO* modes = NULL;
+    int res = GetDisplayConfigBufferSizes(QDC_ONLY_ACTIVE_PATHS, &num_paths,
+                                         &num_modes);
+    if (res != ERROR_SUCCESS)
+        printf("huh. %d\n", res);
+
+    // Free old buffers if they exist and allocate new ones
+    paths = malloc(sizeof(DISPLAYCONFIG_PATH_INFO) * num_paths);
+    modes = malloc(sizeof(DISPLAYCONFIG_MODE_INFO) * num_modes);
+    QueryDisplayConfig(QDC_ONLY_ACTIVE_PATHS, &num_paths, paths, &num_modes, modes, NULL);
+
+    DISPLAYCONFIG_SDR_WHITE_LEVEL whiteLevel;
+    memset(&whiteLevel, 0, sizeof(whiteLevel));
+    whiteLevel.header.adapterId = paths[0].targetInfo.adapterId;
+    whiteLevel.header.type = DISPLAYCONFIG_DEVICE_INFO_GET_SDR_WHITE_LEVEL;
+    whiteLevel.header.size = sizeof(whiteLevel);
+    whiteLevel.header.id = paths[0].targetInfo.id;
+    res = DisplayConfigGetDeviceInfo(&whiteLevel.header);
+    if (res != ERROR_SUCCESS)
+        printf("huh (2). %d\n", res);
+
+    return  (float) whiteLevel.SDRWhiteLevel / 1000.0f * 80.0f;
+}
+
+GLFWhdrconfig* _glfwGetHDRConfigWin32(_GLFWmonitor* monitor)
+{
+    IDXGIFactory6* factory = NULL;
+    IDXGIAdapter4* adapter = NULL;
+    IDXGIOutput6* output = NULL;
+    DXGI_OUTPUT_DESC1 desc;
+
+
+
+    GLFWhdrconfig* config = malloc(sizeof(GLFWhdrconfig));
+
+    HRESULT hr = CreateDXGIFactory2(0, &IID_IDXGIFactory6, (void**)&factory);
+    if (SUCCEEDED(hr))
+    {
+        hr = factory->lpVtbl->EnumAdapters(factory, 0, (IDXGIAdapter**)&adapter);
+        if (SUCCEEDED(hr))
+        {
+            int i = 0;
+            while (true) {
+                hr = adapter->lpVtbl->EnumOutputs(adapter, i, (IDXGIOutput**)&output);
+                if (SUCCEEDED(hr))
+                {
+                    hr = output->lpVtbl->GetDesc1(output, &desc);
+                    if (SUCCEEDED(hr))
+                    {
+                        if (desc.Monitor != monitor->win32.handle) {
+                            i++;
+                            continue;
+                        }
+
+                        config->output_display_primary_red_x = desc.RedPrimary[0];
+                        config->output_display_primary_red_y = desc.RedPrimary[1];
+                        config->output_display_primary_green_x = desc.GreenPrimary[0];
+                        config->output_display_primary_green_y = desc.GreenPrimary[1];
+                        config->output_display_primary_blue_x = desc.BluePrimary[0];
+                        config->output_display_primary_blue_y = desc.BluePrimary[1];
+                        config->output_white_point_x = desc.WhitePoint[0];
+                        config->output_white_point_y = desc.WhitePoint[1];
+                        config->max_luminance = desc.MaxLuminance;
+                        config->min_luminance = desc.MinLuminance;
+                        config->max_full_frame_luminance = desc.MaxFullFrameLuminance;
+                        config->sdr_white_level = getDisplayWhitePoint();
+                        break;
+                    }
+                } else {
+                    break;
+                }
+            }
+        }
+    }
+
+    // Clean up
+    if (output) output->lpVtbl->Release(output);
+    if (adapter) adapter->lpVtbl->Release(adapter);
+    if (factory) factory->lpVtbl->Release(factory);
+
+
+
+    return config;
 }
 
 // Window procedure for user-created windows
@@ -1035,6 +1127,7 @@ static LRESULT CALLBACK windowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM l
             if (window->win32.maximized != maximized)
                 _glfwInputWindowMaximize(window, maximized);
 
+
             if (width != window->win32.width || height != window->win32.height)
             {
                 window->win32.width = width;
@@ -1277,7 +1370,6 @@ static int createNativeWindow(_GLFWwindow* window,
     WCHAR* wideTitle;
     DWORD style = getWindowStyle(window);
     DWORD exStyle = getWindowExStyle(window);
-
     if (!_glfw.win32.mainWindowClass)
     {
         WNDCLASSEXW wc = { sizeof(wc) };
