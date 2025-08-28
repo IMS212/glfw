@@ -91,6 +91,8 @@ static GLFWbool loadLibraries(void)
 
     _glfw.win32.user32.EnableNonClientDpiScaling_ = (PFN_EnableNonClientDpiScaling)
         _glfwPlatformGetModuleSymbol(_glfw.win32.user32.instance, "EnableNonClientDpiScaling");
+    _glfw.win32.user32.QueryDisplayConfig_ = (PFN_QueryDisplayConfig)
+        _glfwPlatformGetModuleSymbol(_glfw.win32.user32.instance, "QueryDisplayConfig");
     _glfw.win32.user32.SetProcessDpiAwarenessContext_ = (PFN_SetProcessDpiAwarenessContext)
         _glfwPlatformGetModuleSymbol(_glfw.win32.user32.instance, "SetProcessDpiAwarenessContext");
     _glfw.win32.user32.GetDpiForWindow_ = (PFN_GetDpiForWindow)
@@ -655,6 +657,7 @@ GLFWbool _glfwConnectWin32(int platformID, _GLFWplatform* platform)
         .updateGamepadGUID = _glfwUpdateGamepadGUIDWin32,
         .freeMonitor = _glfwFreeMonitorWin32,
         .getMonitorPos = _glfwGetMonitorPosWin32,
+        .getHDRConfig = _glfwGetHDRConfigWin32,
         .getMonitorContentScale = _glfwGetMonitorContentScaleWin32,
         .getMonitorWorkarea = _glfwGetMonitorWorkareaWin32,
         .getVideoModes = _glfwGetVideoModesWin32,

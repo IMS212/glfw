@@ -98,6 +98,8 @@ int main(void)
         exit(EXIT_FAILURE);
     }
 
+    glfwGetHDRConfig(glfwGetPrimaryMonitor());
+
     glfwSetKeyCallback(window, key_callback);
 
     glfwMakeContextCurrent(window);

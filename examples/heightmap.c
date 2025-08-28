@@ -71,7 +71,7 @@ static const char* fragment_shader_text =
 "out vec4 color;\n"
 "void main()\n"
 "{\n"
-"    color = vec4(0.2, 1.0, 0.2, 1.0); \n"
+"    color = vec4(0.2, 14.0, 0.2, 1.0); \n"
 "}\n";
 
 /**********************************************************************
@@ -423,7 +423,7 @@ int main(int argc, char** argv)
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
     glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GLFW_TRUE);
 
-    window = glfwCreateWindow(800, 600, "GLFW OpenGL3 Heightmap demo", NULL, NULL);
+    window = glfwCreateWindow(800, 600, "GLFW OpenGL3 Heightmap demo", glfwGetPrimaryMonitor(), NULL);
     if (! window )
     {
         glfwTerminate();
@@ -474,7 +474,7 @@ int main(int argc, char** argv)
     /* setup the scene ready for rendering */
     glfwGetFramebufferSize(window, &width, &height);
     glViewport(0, 0, width, height);
-    glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
+    glClearColor(0.0f, 1.0f, 0.0f, 0.0f);
 
     /* main loop */
     frame = 0;

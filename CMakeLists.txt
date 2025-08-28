@@ -6,7 +6,7 @@ set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 
 string(COMPARE EQUAL "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_SOURCE_DIR}" GLFW_STANDALONE)
 
-option(BUILD_SHARED_LIBS "Build shared libraries" OFF)
+option(BUILD_SHARED_LIBS "Build shared libraries" ON)
 option(GLFW_BUILD_EXAMPLES "Build the GLFW example programs" ${GLFW_STANDALONE})
 option(GLFW_BUILD_TESTS "Build the GLFW test programs" ${GLFW_STANDALONE})
 option(GLFW_BUILD_DOCS "Build the GLFW documentation" ON)
@@ -56,6 +56,8 @@ find_package(Threads REQUIRED)
 #--------------------------------------------------------------------
 if (GLFW_BUILD_WIN32)
     message(STATUS "Including Win32 support")
+
+
 endif()
 if (GLFW_BUILD_COCOA)
     message(STATUS "Including Cocoa support")
@@ -107,6 +109,7 @@ endif()
 if (GLFW_BUILD_DOCS)
     add_subdirectory(docs)
 endif()
+target_link_libraries(glfw PRIVATE d3d12.lib dxgi.lib d3dcompiler.lib dxguid.lib)
 
 #--------------------------------------------------------------------
 # Install files other than the library
